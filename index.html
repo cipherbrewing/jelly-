@@ -119,7 +119,27 @@ body::before {
   letter-spacing: 0.1em;
   color: var(--ink-dim);
   line-height: 1.7;
+  margin: 0;
+}
+
+.puzzle-hint-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
   margin: -0.4rem 0 1rem;
+}
+
+/* A spacer as wide as the bulb plus its gap, on the left, so the text stays centred
+   while the bulb sits right beside it. */
+.puzzle-hint-row::before {
+  content: "";
+  flex: none;
+  width: 44px;
+}
+
+.puzzle-hint {
+  text-align: center;
 }
 
 #board {
@@ -170,21 +190,21 @@ body::before {
   justify-content: center;
   background: transparent;
   border: 1px solid var(--line-soft);
-  color: var(--amber);
+  color: var(--red);
   border-radius: 6px;
   cursor: pointer;
   transition: border-color 0.3s, background 0.3s;
 }
 
 .hint-btn:hover, .hint-btn:focus-visible, .hint-btn[aria-expanded="true"] {
-  border-color: var(--amber);
-  background: rgba(242, 193, 78, 0.12);
+  border-color: var(--red);
+  background: rgba(239, 107, 99, 0.14);
 }
 
 .hint-pop {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 12px);
+  top: calc(100% + 12px);
   width: min(250px, 78vw);
   background: #0d3520;
   border: 1px solid var(--amber);
@@ -205,12 +225,12 @@ body::before {
   content: "";
   position: absolute;
   right: 14px;
-  bottom: -6px;
+  top: -6px;
   width: 10px;
   height: 10px;
   background: #0d3520;
-  border-right: 1px solid var(--amber);
-  border-bottom: 1px solid var(--amber);
+  border-left: 1px solid var(--amber);
+  border-top: 1px solid var(--amber);
   transform: rotate(45deg);
 }
 
@@ -544,10 +564,8 @@ body::before {
   <!-- PUZZLE: drag the red and blue layers. The white pattern is fixed on top. -->
   <section id="puzzle" aria-label="Puzzle">
     <div class="puzzle-label">THE PUZZLE</div>
-    <p class="puzzle-hint">MOVE THE RED AND BLUE LAYERS.</p>
-    <canvas id="board" width="1136" height="1136" role="img" aria-label="Puzzle board. Drag the red and blue shapes behind the fixed white pattern."></canvas>
-    <div class="puzzle-actions">
-      <button id="reset" type="button">RESET</button>
+    <div class="puzzle-hint-row">
+      <p class="puzzle-hint">MOVE THE RED AND BLUE LAYERS.</p>
       <div class="hint-wrap">
         <button id="hint-btn" class="hint-btn" type="button" aria-label="Show a hint" aria-expanded="false" aria-controls="hint-pop">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -558,6 +576,10 @@ body::before {
         </button>
         <div id="hint-pop" class="hint-pop" role="status" hidden>Different circles, same centre of attention. Think bullseye.</div>
       </div>
+    </div>
+    <canvas id="board" width="1136" height="1136" role="img" aria-label="Puzzle board. Drag the red and blue shapes behind the fixed white pattern."></canvas>
+    <div class="puzzle-actions">
+      <button id="reset" type="button">RESET</button>
     </div>
   </section>
 
