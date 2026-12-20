@@ -967,11 +967,37 @@ updateSlots();
     return layer.alpha[iy * w + ix] > 40;
   }
 
-  // Blue is above red, so it is checked first. The locked layer is never grabbed.
-  function layerAt(bx, by) {
-    if (blue && isPainted(blue, bx, by)) return blue;
-    if (red && isPainted(red, bx, by)) return red;
-    return null;
+  // A fingertip covers many board pixels, so touch needs a wider reach than a
+  // mouse. The reach is set in screen pixels and converted to board units.
+  const GRAB_PX = { touch: 26, pen: 18, mouse: 10 };
+  function grabRadius(pointerType) {
+    const rect = canvas.getBoundingClientRect();
+    return (GRAB_PX[pointerType] || GRAB_PX.mouse) * SIZE / rect.width;
+  }
+
+  // Distance, in board units, from a point to the nearest painted pixel of a
+  // layer, looking no further than maxDist. Infinity when nothing is that close.
+  function distToLayer(layer, bx, by, maxDist) {
+    const STEP = 3;
+    const r = Math.ceil(maxDist / STEP) * STEP;
+    let best = Infinity;
+    for (let dy = -r; dy <= r; dy += STEP) {
+      for (let dx = -r; dx <= r; dx += STEP) {
+        const d = Math.hypot(dx, dy);
+        if (d > maxDist || d >= best) continue;
+        if (isPainted(layer, bx + dx, by + dy)) best = d;
+      }
+    }
+    return best;
+  }
+
+  // The layer nearest the point within reach. Blue is above red, so it wins a tie.
+  // The locked layer is never grabbed.
+  function layerAt(bx, by, reach = 0) {
+    const db = blue ? distToLayer(blue, bx, by, reach) : Infinity;
+    const dr = red ? distToLayer(red, bx, by, reach) : Infinity;
+    if (db === Infinity && dr === Infinity) return null;
+    return db <= dr ? blue : red;
   }
 
   function toBoard(e) {
@@ -985,7 +1011,7 @@ updateSlots();
   canvas.addEventListener("pointerdown", e => {
     if (!locked) return;
     const p = toBoard(e);
-    const layer = layerAt(p.x, p.y);
+    const layer = layerAt(p.x, p.y, grabRadius(e.pointerType));
     if (!layer) return;
     drag = { layer, id: e.pointerId, startX: p.x, startY: p.y, baseX: layer.x, baseY: layer.y };
     canvas.setPointerCapture(e.pointerId);
@@ -997,7 +1023,7 @@ updateSlots();
     if (!locked) return;
     const p = toBoard(e);
     if (!drag) {
-      canvas.style.cursor = layerAt(p.x, p.y) ? "grab" : "default";
+      canvas.style.cursor = layerAt(p.x, p.y, grabRadius(e.pointerType)) ? "grab" : "default";
       return;
     }
     if (e.pointerId !== drag.id) return;
